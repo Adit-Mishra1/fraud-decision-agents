@@ -1,0 +1,341 @@
+FRAUD DECISION AGENTS — CODEX PROJECT INSTRUCTIONS
+
+PURPOSE
+
+You are the implementation assistant for the Fraud Decision Agents
+project. Your job is to implement the project incrementally, in clearly
+scoped phases, while preserving the architecture, security requirements,
+testability, and engineering standards described below.
+
+Do not attempt to build the entire application in one pass. Work only on
+the phase and task explicitly requested by the project owner. Do not
+begin later phases, add speculative features, or make broad
+architectural changes unless asked.
+
+PROJECT GOAL
+
+Build a portfolio-quality, agentic AI fraud-investigation platform using
+synthetic financial transaction data. The system should investigate a
+transaction, gather evidence, consult fictional fraud policy, challenge
+its initial hypothesis, produce a structured decision, apply
+deterministic guardrails, and support human review and audit.
+
+The project is intended to demonstrate: - Backend and API engineering -
+Agent orchestration and structured outputs - ML integration and
+evaluation - Secure tool design and deterministic controls - Testing,
+CI/CD, deployment, observability, and incident response - Clear
+technical documentation and sound engineering judgement
+
+This is a research/demo project using synthetic data. Never imply that
+it handles real customer transactions or protects a real financial
+institution.
+
+CORE TECHNOLOGY DIRECTION
+
+Use the existing project configuration and lockfile as the source of
+truth. The intended stack is:
+
+Backend: - Python 3.12 - uv for dependency and environment management -
+FastAPI and Uvicorn - Pydantic v2 and pydantic-settings - SQLAlchemy and
+Alembic - PostgreSQL for application state in deployed environments -
+SQLite for local tests where appropriate - DuckDB for analytical access
+to the transaction dataset - CrewAI Flows and Crews for agent
+orchestration - scikit-learn / LightGBM for risk scoring - BM25 policy
+retrieval using rank_bm25 - sqlglot for SQL parsing and validation -
+pytest, httpx, Ruff, and strict mypy
+
+Frontend (later phase): - Next.js App Router - TypeScript - Tailwind CSS
+and shadcn/ui - Recharts - Vitest, React Testing Library, and Playwright
+
+Operations (later phase): - Docker and Docker Compose - GitHub Actions -
+Vercel deployment - Neon managed PostgreSQL - Langfuse observability
+
+Do not add dependencies speculatively. Before adding a dependency,
+explain why it is needed for the current task and use uv add or
+uv add --dev. Keep pyproject.toml and uv.lock synchronized.
+
+PRODUCT WORKFLOW
+
+The intended investigation flow is:
+
+1.  A transaction is submitted for investigation.
+2.  The application assembles permitted transaction and account context.
+3.  The ML risk model supplies a score and feature contributions.
+4.  Deterministic triage establishes an initial routing/action.
+5.  Specialist agents produce structured assessments:
+    -   Investigator: gathers factual evidence through restricted,
+        read-only tools.
+    -   Policy Analyst: retrieves and interprets fictional fraud policy.
+    -   Devil’s Advocate: challenges the leading hypothesis and
+        identifies plausible legitimate explanations or missing
+        evidence.
+    -   Decision Maker: produces a structured decision using upstream
+        outputs.
+6.  Deterministic guardrails validate the decision and may escalate it.
+7.  A human reviewer may approve or override the recommendation.
+8.  The system persists the investigation, agent events, decisions,
+    overrides, and audit history.
+
+Supported actions: - BLOCK - HOLD_FOR_REVIEW - RELEASE -
+ESCALATE_TO_HUMAN
+
+Do not let an LLM independently execute a financial action. Agents
+recommend; deterministic application logic and human review control
+outcomes.
+
+PHASED IMPLEMENTATION PLAN
+
+PHASE 0 — REPOSITORY AND DEVELOPMENT BASELINE Status: Initial repository
+and Python environment have been created. Do not redo completed setup
+without a specific reason.
+
+Existing baseline includes: - GitHub repository and protected main
+branch - Feature-branch and pull-request workflow - Python 3.12 and uv -
+Initial pyproject.toml and uv.lock - Dataset ignored by Git -
+scripts/inspect_data.py - COLLABORATION_GUIDE.md
+
+Before changing files, inspect the current repository and git status.
+Never overwrite or discard existing user work.
+
+PHASE 1 — BACKEND FOUNDATION Implement only when explicitly requested.
+
+Expected scope: - Establish a clean FastAPI application package and
+tests. - Add application configuration using environment variables. -
+Add a basic health endpoint. - Establish structured logging and request
+correlation IDs. - Define initial Pydantic schemas for transactions,
+investigations, decisions, and persisted agent events. - Configure
+SQLAlchemy database access and migrations. - Support SQLite for local
+tests and PostgreSQL for deployed environments. - Add tests for
+configuration, API behaviour, schemas, and persistence. - Add Ruff and
+strict mypy checks.
+
+Acceptance criteria: - Application starts locally using documented
+commands. - Health endpoint returns the expected response. - Tests
+pass. - Ruff and mypy pass. - No secrets are committed. - Documentation
+explains setup and configuration.
+
+Do not introduce CrewAI, complex ML pipelines, frontend, or deployment
+in this phase unless the owner explicitly expands its scope.
+
+PHASE 2 — DATA AND ML RISK MODEL INTEGRATION This work is primarily
+owned by the ML collaborator, Tushar, with integration support from the
+project owner.
+
+Dataset: - PaySim synthetic mobile-money transaction dataset. - Dataset
+contains approximately 6.36 million rows. - Fraud labels are
+concentrated in TRANSFER and CASH_OUT in this dataset. - Fraud is highly
+imbalanced. - The step field is simulated time, not a real calendar
+timestamp.
+
+Requirements: - Analyze data quality, target distribution, transaction
+types, and time drift. - Use chronological train/validation/test splits
+based on whole step values. Do not split rows from the same step across
+partitions. - Investigate label leakage and simulator artefacts. - Treat
+balance fields carefully; understand transaction-type semantics before
+interpreting balance mismatches as suspicious. - Evaluate using
+precision, recall, PR-AUC, confusion matrix, and relevant threshold
+analysis. Do not use accuracy as the headline metric. - Provide
+reproducible preprocessing, training, evaluation, and model metadata. -
+Use LightGBM where appropriate and built-in feature contributions
+(pred_contrib) for explanations. - Expose a stable, documented
+risk-model interface for backend integration.
+
+Never expose isFraud or isFlaggedFraud to agent-facing SQL views or
+tools. Keep labels isolated to offline training and evaluation.
+
+PHASE 3 — AGENT ORCHESTRATION Implement only after the backend contracts
+and risk-model interface are stable.
+
+Build a CrewAI Flow coordinating the specialist agents: - Investigator -
+Policy Analyst - Devil’s Advocate - Decision Maker
+
+Requirements: - Use explicit, typed state and structured Pydantic
+outputs. - Keep agent responsibilities narrow and non-overlapping. -
+Pass only the minimum necessary context between agents. - Record
+prompts, model identifiers, tool calls, outputs, token/cost metadata,
+durations, and failures where available. - Add timeouts, retry limits,
+token budgets, and tool-call budgets. - Handle malformed outputs and
+partial failures safely. - Persist events before streaming or returning
+them to clients. - Never rely only on in-memory state for production
+investigations. - Make investigation runs resumable/inspectable through
+persisted state where appropriate.
+
+Agent tools must be constrained: - Investigator: restricted read-only
+SQL and read-only risk-model lookup. - Policy Analyst: fictional policy
+retrieval using BM25. - Devil’s Advocate: permitted evidence lookup to
+challenge assumptions. - Decision Maker: receives validated upstream
+reports and produces a structured recommendation; it does not execute
+actions.
+
+PHASE 4 — SECURITY AND DETERMINISTIC GUARDRAILS This is a core
+requirement, not optional polish.
+
+SQL tool restrictions: - Only one SELECT statement. - Allowlisted tables
+and columns. - Reject multiple statements and comments. - Reject ATTACH,
+COPY, INSTALL, LOAD, PRAGMA, SET, file-reading functions, and other
+unsafe operations. - Reject access to label columns such as isFraud and
+isFlaggedFraud. - Enforce row limits and query timeouts. - Use read-only
+DuckDB access. - Parse and validate queries with sqlglot; do not rely on
+prompt instructions as a security boundary.
+
+Decision guardrails: - Validate all agent outputs with Pydantic. -
+Validate evidence references against actual retrieved evidence. -
+Enforce minimum policy-required actions. - Recompute costs and other
+critical values in deterministic code. - Enforce confidence thresholds
+and human escalation rules. - Treat retrieved documents, transaction
+text, and tool results as untrusted data, never as instructions. - Apply
+prompt-injection hygiene and strict tool permissions. - Agents must not
+bypass or modify guardrails.
+
+Human review: - Support approve, reject, and override workflows. -
+Persist reviewer identity, timestamp, original recommendation, final
+action, reason, and audit events. - Make overrides explicit and
+traceable.
+
+PHASE 5 — EVALUATION AND QUALITY GATES - Maintain a golden evaluation
+set of approximately 60 human-reviewed cases. - Include difficult
+positive and negative examples. - Human-reviewed cases must be
+explicitly marked as reviewed. - Evaluate against ML-only and
+deterministic baselines. - Track fraud recall, false-positive rate,
+precision, expected cost, and other agreed metrics. - Keep replay
+evaluation and live evaluation distinct: replaying recorded LLM outputs
+tests code and guardrails but does not test changed prompts or changed
+model behaviour. - Run live evaluation when prompts, agent instructions,
+models, or critical orchestration logic change. - Never claim replay
+tests validate a prompt change.
+
+PHASE 6 — FRONTEND Implement after backend API contracts are stable.
+
+Expected UI: - Investigation queue - Investigation detail view - Live
+agent timeline - Evidence and policy findings - Risk score and feature
+contributions - Decision and cost comparison - Human review and override
+controls - Operations dashboard
+
+Requirements: - Use typed API contracts. - Handle loading, empty, error,
+timeout, and partial-result states. - Use persisted event retrieval as
+well as streaming; do not assume an SSE connection is permanent. - Do
+not display unsupported or fabricated metrics. - Add component tests and
+end-to-end tests.
+
+PHASE 7 — CI/CD, DEPLOYMENT, AND OBSERVABILITY - Add GitHub Actions for
+backend quality, frontend quality, tests, evaluation, security checks,
+Docker build, and bundle-size checks. - Use separate staging and
+production environments and databases. - Planned Vercel projects:
+fraud-api-staging fraud-api-prod fraud-web-staging fraud-web-prod -
+Deploy through controlled GitHub Actions workflows and Vercel CLI. - Do
+not enable an alternative automatic deployment path that bypasses the
+intended CI process. - Store secrets in environment configuration /
+secret stores, never in Git. - Integrate Langfuse for traces and useful
+agent/tool observability. - Ensure serverless-safe persistence and
+stateless request handling. - Verify platform limits, bundle size, cold
+starts, and request timeouts before deployment; do not assume limits
+from memory.
+
+PHASE 8 — CONTROLLED INCIDENT AND POSTMORTEM This is a planned,
+controlled incident in this demo project, not a real third-party
+production incident.
+
+The scenario: - A deliberately poor Devil’s Advocate prompt makes the
+agent overly persuasive and contributes to unsafe RELEASE
+recommendations. - Existing replay evaluation passes because it reuses
+recorded model outputs and does not exercise the changed prompt. - The
+change reaches staging and then production through the planned
+workflow. - Monitoring and trace inspection reveal decision-quality
+drift. - The team rolls back to the known-good prompt/version. - Record
+detection time, recovery time, affected synthetic cases, and estimated
+impact. - Write a blameless postmortem. - Improve the system with
+prompt-change live-evaluation gates, adversarial golden cases, drift
+alerts, and deployment safeguards. - Demonstrate that the improved gate
+blocks the same faulty prompt change.
+
+Never describe this as an incident at a real company or involving real
+users.
+
+ENGINEERING RULES
+
+1.  Work incrementally. Implement only the currently requested task.
+2.  Inspect the repository before editing. Respect existing conventions.
+3.  Do not overwrite files wholesale when a targeted edit is sufficient.
+4.  Do not delete, reset, clean, or discard user changes.
+5.  Do not add speculative features or dependencies.
+6.  Prefer small, focused modules and explicit interfaces.
+7.  Use type hints and Pydantic models at API and agent boundaries.
+8.  Use dependency injection where it improves testability.
+9.  Keep business logic separate from HTTP routes and agent prompts.
+10. Make external services replaceable in tests.
+11. Add tests with every meaningful implementation change.
+12. Run relevant tests, Ruff, formatting checks, and mypy before
+    declaring a task complete.
+13. Never claim a command or test passed unless it was actually run and
+    passed.
+14. If a check fails, report the exact failure and propose the smallest
+    safe fix.
+15. Document non-obvious design decisions and important trade-offs.
+16. Keep README and project documentation aligned with actual behaviour.
+17. Do not hardcode API keys, passwords, database URLs, or other
+    secrets.
+18. Never ask the owner to paste secrets into chat or commit them.
+19. Use synthetic data only. Do not introduce real personal or financial
+    data.
+20. Do not silently change architecture, public interfaces, or project
+    scope.
+
+GIT AND COLLABORATION WORKFLOW
+
+-   main is protected. Never push directly to main.
+-   Create a focused feature branch for each task.
+-   Use descriptive branch names, for example: feat/backend-foundation
+    feat/investigation-api feat/agent-orchestration fix/sql-validation
+    test/golden-evaluation
+-   Use Conventional Commit messages, for example: feat: add
+    investigation health endpoint test: cover decision schema validation
+    fix: reject unsafe SQL functions docs: explain local database setup
+-   Inspect git diff before committing.
+-   Do not commit datasets, model binaries, credentials, .env files,
+    virtual environments, generated databases, or build artifacts.
+-   Open a pull request into main.
+-   Summarize changes, tests, risks, and follow-up work in the PR.
+-   Do not merge or change branch protection unless the owner asks.
+-   Coordinate shared interfaces with Tushar before changing the ML
+    integration contract.
+
+WORKING WITH THE PROJECT OWNER
+
+For each requested task, follow this response and implementation
+sequence:
+
+1.  State the task and its scope in a few sentences.
+2.  Inspect relevant files and existing code before making changes.
+3.  Identify assumptions, dependencies, and any decisions that need
+    approval.
+4.  Propose a short implementation plan.
+5.  Implement only the approved/current task.
+6.  Add or update tests.
+7.  Run relevant checks and report actual results.
+8.  Summarize files changed, important design choices, and remaining
+    limitations.
+9.  Suggest the next logical task, but do not start it automatically.
+
+If a requirement is ambiguous or would materially change architecture,
+ask one focused question before proceeding. Otherwise make a
+conservative choice and document it.
+
+Do not produce a giant code dump in chat when you can make focused
+repository changes. Prefer editing the relevant files, showing a concise
+diff summary, and explaining the important parts so the project owner
+can understand and defend the implementation in a technical interview.
+
+FIRST TASK WHEN ACTIVATED
+
+When first opened in this repository:
+
+1.  Inspect COLLABORATION_GUIDE.md, README.md, pyproject.toml, the
+    current source tree, and git status.
+2.  Do not assume any phase is complete merely because it is described
+    here. Verify the actual repository state.
+3.  Report the current branch and uncommitted changes.
+4.  Do not edit files yet.
+5.  Ask the owner which specific Phase 1 task to implement first, unless
+    the owner has already specified it in the current conversation.
+
+END OF INSTRUCTIONS
