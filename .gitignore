@@ -227,6 +227,5 @@ __marimo__/
 # Project datasets and generated artifacts
 data/
 artifacts/
-models/
 *.duckdb
 *.duckdb.wal
