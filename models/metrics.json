@@ -1,0 +1,109 @@
+{
+  "model_artifact": "/mnt/c/Users/Tushar Gupta/Desktop/Project/Fraud Detection/models/model.txt",
+  "model_version_json": "/mnt/c/Users/Tushar Gupta/Desktop/Project/Fraud Detection/models/model_version.json",
+  "model_card": "/mnt/c/Users/Tushar Gupta/Desktop/Project/Fraud Detection/docs/model_card.md",
+  "threshold": 0.9999999999999651,
+  "pr_auc_validation": 0.9800273847787137,
+  "pr_auc_test": 0.9885669011959848,
+  "per_split": {
+    "train": {
+      "n": 6082007,
+      "positives": 5781,
+      "pr_auc": 0.9330179892002646,
+      "precision": 0.9584934665641814,
+      "recall": 0.8628265006054315,
+      "f1": 0.9081474738279472,
+      "false_positive_rate": 3.554838151181342e-05,
+      "tp": 4988,
+      "tn": 6076010,
+      "fp": 216,
+      "fn": 793,
+      "confusion_matrix": {
+        "tp": 4988,
+        "tn": 6076010,
+        "fp": 216,
+        "fn": 793
+      },
+      "accuracy_not_headlined": 0.999834100815734,
+      "threshold": 0.9999999999999651
+    },
+    "validation": {
+      "n": 191147,
+      "positives": 1180,
+      "pr_auc": 0.9800273847787137,
+      "precision": 0.9028309104820199,
+      "recall": 1.0,
+      "f1": 0.9489344591877765,
+      "false_positive_rate": 0.0006685371669816337,
+      "tp": 1180,
+      "tn": 189840,
+      "fp": 127,
+      "fn": 0,
+      "confusion_matrix": {
+        "tp": 1180,
+        "tn": 189840,
+        "fp": 127,
+        "fn": 0
+      },
+      "accuracy_not_headlined": 0.9993355898863179,
+      "threshold": 0.9999999999999651
+    },
+    "test": {
+      "n": 89466,
+      "positives": 1252,
+      "pr_auc": 0.9885669011959848,
+      "precision": 0.9462934947049925,
+      "recall": 0.9992012779552716,
+      "f1": 0.9720279720279721,
+      "false_positive_rate": 0.0008048609064320857,
+      "tp": 1251,
+      "tn": 88143,
+      "fp": 71,
+      "fn": 1,
+      "confusion_matrix": {
+        "tp": 1251,
+        "tn": 88143,
+        "fp": 71,
+        "fn": 1
+      },
+      "accuracy_not_headlined": 0.9991952250016766,
+      "threshold": 0.9999999999999651
+    }
+  },
+  "alerts": {
+    "eligible_rows": 2770409,
+    "model_threshold": 0.9999999999999651,
+    "alert_count": 7825,
+    "fraud_among_alerts": 7419,
+    "fraud_prevalence_among_alerts": 0.9481150159744409,
+    "hard_negative_count": 500,
+    "hard_negative_fraud_count": 0,
+    "hard_negative_sample_size": 500,
+    "hard_negative_floor": 0.5,
+    "combined_count": 8325,
+    "alerts_parquet_bytes": 98931,
+    "hard_negatives_parquet_bytes": 11989,
+    "combined_parquet_bytes": 109148,
+    "eligible_types": [
+      "TRANSFER",
+      "CASH_OUT"
+    ]
+  },
+  "artifact_sizes": {
+    "model_artifact": "/mnt/c/Users/Tushar Gupta/Desktop/Project/Fraud Detection/models/model.txt",
+    "model_artifact_bytes": 7733,
+    "model_artifact_sha256": "d9995e15615d6d88698b583a881a1ab426590f5d42a3f5c98af6d9567a80aa02",
+    "model_version_json_bytes": 10305,
+    "analytics_db_bytes": 740831232,
+    "training_parquet_bytes": 398672950,
+    "raw_csv_bytes": 493534783
+  },
+  "row_counts": {
+    "total": 6362620,
+    "train": 6082007,
+    "validation": 191147,
+    "test": 89466,
+    "train_positives": 5781,
+    "train_negatives": 6076226
+  }
+}
