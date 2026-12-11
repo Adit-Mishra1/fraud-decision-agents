@@ -221,6 +221,8 @@ def build_report(findings: dict) -> str:
 
 
 def run(raw_csv: Path, out_data: Path, docs_dir: Path) -> dict:
+    validate_raw_csv_header(raw_csv)
+
     processed_dir = out_data / "processed"
     protected_dir = out_data / "protected"
     analytics_db = out_data / "analytics.duckdb"
@@ -244,7 +246,6 @@ def run(raw_csv: Path, out_data: Path, docs_dir: Path) -> dict:
         if artifact.exists():
             artifact.unlink()
 
-    validate_raw_csv_header(raw_csv)
     read_csv = (
         f"read_csv('{sql_str(raw_csv)}', header=true, columns={CSV_COLUMNS}, "
         "parallel=false, sample_size=-1, auto_detect=false)"
