@@ -106,6 +106,21 @@ def test_raw_validation_rejects_bad_header(tmp_path):
         run(raw, tmp_path / "data", tmp_path / "docs")
 
 
+def test_bad_header_preserves_existing_artifact(tmp_path):
+    raw = make_raw(tmp_path, header="step,type,amount")
+    out_data = tmp_path / "data"
+    out_data.mkdir()
+    artifact = out_data / "analytics.duckdb"
+    original_contents = b"pre-existing valid artifact contents"
+    artifact.write_bytes(original_contents)
+
+    with pytest.raises(AssertionError):
+        run(raw, out_data, tmp_path / "docs")
+
+    assert artifact.exists()
+    assert artifact.read_bytes() == original_contents
+
+
 def test_raw_validation_rejects_label_outside_allowed_type(tmp_path):
     rows = list(RAW_ROWS) + ["5,PAYMENT,100.0,Cx,1000.0,900.0,Mx,0.0,100.0,1,0"]
     raw = make_raw(tmp_path, rows=rows)
