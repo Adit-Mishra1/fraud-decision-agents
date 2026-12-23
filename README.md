@@ -42,5 +42,16 @@ uses synthetic financial transaction data.
 
 ## Contact
 
-For collaboration or project-related enquiries,
+For collaboration or project-related inquiries,
 please contact the repository owner.
+
+## Interested in the Project?
+
+The project is currently under active development, with its core implementation maintained in a private repository.
+
+If you're interested in exploring the implementation, collaborating, or learning more about the architecture, feel free to reach out.
+
+- **Request Repository Access:** [Contact me to request access](mailto:aditm3011@gmail.com)
+- **LinkedIn:** [Connect with me](https://www.linkedin.com/in/adit-mishra)
+
+Access to the private source code is granted at the owner's discretion.
