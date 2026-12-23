@@ -1,0 +1,46 @@
+# Fraud Decision Agents
+
+An AI-powered multi-agent fraud investigation
+system designed to detect, investigate, and
+evaluate suspicious financial transactions.
+
+## Overview
+
+This project explores the application of
+multi-agent AI systems to financial fraud
+investigation.
+
+It combines machine learning-based risk scoring,
+agent-driven investigation, deterministic decision
+guardrails, and human-in-the-loop review.
+
+## Key Features
+
+- Multi-agent investigation architecture
+- ML-based fraud scoring
+- Evidence-driven investigation
+- Explainable risk assessments
+- Deterministic decision guardrails
+- Human-in-the-loop review
+
+## Technology Stack
+
+- Python
+- Gemini
+- Machine Learning
+- DuckDB
+- Langfuse
+
+## Project Status
+
+Currently under active development.
+
+## Dataset
+
+The development and demonstration environment
+uses synthetic financial transaction data.
+
+## Contact
+
+For collaboration or project-related enquiries,
+please contact the repository owner.
