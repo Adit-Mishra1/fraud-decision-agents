@@ -26,10 +26,13 @@ guardrails, and human-in-the-loop review.
 ## Technology Stack
 
 - Python
+- crewAI
 - Gemini
+- DeepSeek
 - Machine Learning
 - DuckDB
 - Langfuse
+- Neon
 
 ## Project Status
 
